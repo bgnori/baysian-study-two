@@ -51,6 +51,22 @@ Ask a question with grounded context:
 python qa_cli.py ask "Beta分布を使う理由は?"
 ```
 
+Use Plan B (OpenAI API backend):
+
+```bash
+pip install openai
+export OPENAI_API_KEY="your_api_key"
+python qa_cli.py ask "この実験の推定結果を説明して" --backend openai --model gpt-4o-mini
+```
+
+API details for Plan B:
+
+- Provider: OpenAI
+- Endpoint style: Responses API via `openai` Python SDK
+- Call used in code: `client.responses.create(...)`
+- Model switch: CLI `--model` option
+- Fallback: if API key/package is missing, the system falls back to KB answers
+
 Run a sample and ask immediately:
 
 ```bash

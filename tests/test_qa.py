@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import os
 
 from qa.context_builder import build_context
 from qa.diff_logger import get_diff_context
@@ -32,3 +33,15 @@ def test_orchestrator_returns_sources() -> None:
     assert len(resp.answer) > 0
     assert isinstance(resp.sources, list)
     assert len(resp.sources) > 0
+
+
+def test_openai_backend_falls_back_without_api_key() -> None:
+    old = os.environ.pop("OPENAI_API_KEY", None)
+    try:
+        qa = QAOrchestrator(ROOT)
+        resp = qa.ask("Beta 分布を使う理由は？", backend="openai")
+        assert "フォールバック" in resp.answer
+        assert len(resp.sources) > 0
+    finally:
+        if old is not None:
+            os.environ["OPENAI_API_KEY"] = old

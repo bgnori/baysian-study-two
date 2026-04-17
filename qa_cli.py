@@ -34,7 +34,7 @@ def cmd_run(args: argparse.Namespace) -> int:
 def cmd_ask(args: argparse.Namespace) -> int:
     root = Path(__file__).resolve().parent
     qa = QAOrchestrator(root)
-    resp = qa.ask(args.query)
+    resp = qa.ask(args.query, backend=args.backend, model=args.model)
     _print_response(resp.answer, resp.sources)
     return 0
 
@@ -43,7 +43,7 @@ def cmd_run_and_ask(args: argparse.Namespace) -> int:
     root = Path(__file__).resolve().parent
     payload = run_script_and_capture(root, args.script)
     qa = QAOrchestrator(root)
-    resp = qa.ask(args.query)
+    resp = qa.ask(args.query, backend=args.backend, model=args.model)
 
     print(f"[ran] {payload['script']} (code={payload['return_code']})")
     print(f"[log] {payload['path']}\n")
@@ -52,7 +52,7 @@ def cmd_run_and_ask(args: argparse.Namespace) -> int:
     return int(payload["return_code"])
 
 
-def cmd_repl(_: argparse.Namespace) -> int:
+def cmd_repl(args: argparse.Namespace) -> int:
     root = Path(__file__).resolve().parent
     qa = QAOrchestrator(root)
 
@@ -63,7 +63,7 @@ def cmd_repl(_: argparse.Namespace) -> int:
             return 0
         if not q:
             continue
-        resp = qa.ask(q)
+        resp = qa.ask(q, backend=args.backend, model=args.model)
         _print_response(resp.answer, resp.sources)
         print()
 
@@ -78,14 +78,35 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_ask = sub.add_parser("ask", help="Ask a grounded question")
     p_ask.add_argument("query", help="Question text")
+    p_ask.add_argument(
+        "--backend",
+        choices=["kb", "openai"],
+        default="kb",
+        help="Answer backend",
+    )
+    p_ask.add_argument("--model", default="gpt-4o-mini", help="OpenAI model name")
     p_ask.set_defaults(func=cmd_ask)
 
     p_ra = sub.add_parser("run-and-ask", help="Run a script and then ask")
     p_ra.add_argument("script", help="Script path")
     p_ra.add_argument("query", help="Question text")
+    p_ra.add_argument(
+        "--backend",
+        choices=["kb", "openai"],
+        default="kb",
+        help="Answer backend",
+    )
+    p_ra.add_argument("--model", default="gpt-4o-mini", help="OpenAI model name")
     p_ra.set_defaults(func=cmd_run_and_ask)
 
     p_repl = sub.add_parser("repl", help="Interactive Q&A loop")
+    p_repl.add_argument(
+        "--backend",
+        choices=["kb", "openai"],
+        default="kb",
+        help="Answer backend",
+    )
+    p_repl.add_argument("--model", default="gpt-4o-mini", help="OpenAI model name")
     p_repl.set_defaults(func=cmd_repl)
 
     return parser

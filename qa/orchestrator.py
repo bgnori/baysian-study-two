@@ -2,11 +2,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from .context_builder import build_context
 from .diff_logger import get_diff_context
 from .knowledge_base import list_all_sources, lookup
+from .llm_adapter import ask_openai
 
 
 @dataclass
@@ -19,7 +20,12 @@ class QAOrchestrator:
     def __init__(self, root: Path) -> None:
         self.root = root
 
-    def ask(self, query: str) -> QAResponse:
+    def ask(
+        self,
+        query: str,
+        backend: Literal["kb", "openai"] = "kb",
+        model: str = "gpt-4o-mini",
+    ) -> QAResponse:
         diff_ctx = get_diff_context(self.root)
         ctx = build_context(self.root, query=query, diff_context=diff_ctx)
         kb_hits = lookup(query)
@@ -27,7 +33,16 @@ class QAOrchestrator:
         lines: list[str] = []
         sources: list[str] = []
 
-        if kb_hits:
+        if backend == "openai":
+            try:
+                llm_answer = ask_openai(query=query, context=ctx, model=model)
+                lines.append("OpenAI回答:")
+                lines.append(llm_answer)
+            except Exception as exc:
+                lines.append("OpenAIバックエンドを利用できなかったため、KB回答へフォールバックしました。")
+                lines.append(f"理由: {exc}")
+
+        if kb_hits and (backend == "kb" or any("フォールバック" in line for line in lines)):
             lines.append("知識ベースに基づく回答:")
             for hit in kb_hits:
                 lines.append(f"- {hit.answer}")
