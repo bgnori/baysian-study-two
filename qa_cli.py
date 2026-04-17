@@ -80,7 +80,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_ask.add_argument("query", help="Question text")
     p_ask.add_argument(
         "--backend",
-        choices=["kb", "openai"],
+        choices=["kb", "openai", "ollama"],
         default="kb",
         help="Answer backend",
     )
@@ -92,7 +92,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_ra.add_argument("query", help="Question text")
     p_ra.add_argument(
         "--backend",
-        choices=["kb", "openai"],
+        choices=["kb", "openai", "ollama"],
         default="kb",
         help="Answer backend",
     )
@@ -102,7 +102,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_repl = sub.add_parser("repl", help="Interactive Q&A loop")
     p_repl.add_argument(
         "--backend",
-        choices=["kb", "openai"],
+        choices=["kb", "openai", "ollama"],
         default="kb",
         help="Answer backend",
     )

@@ -7,7 +7,7 @@ from typing import Any, Literal
 from .context_builder import build_context
 from .diff_logger import get_diff_context
 from .knowledge_base import list_all_sources, lookup
-from .llm_adapter import ask_openai
+from .llm_adapter import ask_ollama, ask_openai
 
 
 @dataclass
@@ -23,7 +23,7 @@ class QAOrchestrator:
     def ask(
         self,
         query: str,
-        backend: Literal["kb", "openai"] = "kb",
+        backend: Literal["kb", "openai", "ollama"] = "kb",
         model: str = "gpt-4o-mini",
     ) -> QAResponse:
         diff_ctx = get_diff_context(self.root)
@@ -32,6 +32,7 @@ class QAOrchestrator:
 
         lines: list[str] = []
         sources: list[str] = []
+        llm_fallback = False
 
         if backend == "openai":
             try:
@@ -41,8 +42,19 @@ class QAOrchestrator:
             except Exception as exc:
                 lines.append("OpenAIバックエンドを利用できなかったため、KB回答へフォールバックしました。")
                 lines.append(f"理由: {exc}")
+                llm_fallback = True
 
-        if kb_hits and (backend == "kb" or any("フォールバック" in line for line in lines)):
+        if backend == "ollama":
+            try:
+                llm_answer = ask_ollama(query=query, context=ctx, model=model)
+                lines.append("Ollama回答:")
+                lines.append(llm_answer)
+            except Exception as exc:
+                lines.append("Ollamaバックエンドを利用できなかったため、KB回答へフォールバックしました。")
+                lines.append(f"理由: {exc}")
+                llm_fallback = True
+
+        if kb_hits and (backend == "kb" or llm_fallback):
             lines.append("知識ベースに基づく回答:")
             for hit in kb_hits:
                 lines.append(f"- {hit.answer}")
@@ -84,7 +96,7 @@ class QAOrchestrator:
 
         if not lines:
             lines.append(
-                "十分な根拠が見つかりませんでした。まず `python qa_cli.py run run_demo.py` を実行し、"
+                "十分な根拠が見つかりませんでした。まず python qa_cli.py run run_demo.py を実行し、"
                 "その後に質問してください。"
             )
 

@@ -45,3 +45,18 @@ def test_openai_backend_falls_back_without_api_key() -> None:
     finally:
         if old is not None:
             os.environ["OPENAI_API_KEY"] = old
+
+
+def test_ollama_backend_falls_back_without_server() -> None:
+    old = os.environ.get("OLLAMA_BASE_URL")
+    os.environ["OLLAMA_BASE_URL"] = "http://127.0.0.1:65535"
+    try:
+        qa = QAOrchestrator(ROOT)
+        resp = qa.ask("Beta 分布を使う理由は？", backend="ollama", model="llama3.2:3b")
+        assert "フォールバック" in resp.answer
+        assert len(resp.sources) > 0
+    finally:
+        if old is None:
+            os.environ.pop("OLLAMA_BASE_URL", None)
+        else:
+            os.environ["OLLAMA_BASE_URL"] = old
