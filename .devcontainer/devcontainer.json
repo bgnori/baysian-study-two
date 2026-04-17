@@ -1,0 +1,45 @@
+{
+  "name": "Bayesian Study with Ollama",
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.12",
+  "services": {
+    "ollama": {
+      "image": "ollama/ollama:latest",
+      "ports": ["11434:11434"],
+      "environment": {
+        "OLLAMA_HOST": "0.0.0.0:11434"
+      },
+      "volumes": [
+        "ollama-models:/root/.ollama"
+      ]
+    }
+  },
+  "volumes": {
+    "ollama-models": {}
+  },
+  "forwardPorts": [11434],
+  "portsAttributes": {
+    "11434": {
+      "label": "Ollama API",
+      "onAutoForward": "notify"
+    }
+  },
+  "customizations": {
+    "codespaces": {
+      "openFiles": ["README.md", "qa_cli.py"]
+    },
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.vscode-pylance"
+      ]
+    }
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "remoteEnv": {
+    "OLLAMA_BASE_URL": "http://localhost:11434"
+  },
+  "postCreateCommand": "pip install -e . && pip install openai",
+  "mounts": []
+}

@@ -67,6 +67,49 @@ API details for Plan B:
 - Model switch: CLI `--model` option
 - Fallback: if API key/package is missing, the system falls back to KB answers
 
+Use an open LLM backend (Ollama):
+
+This Codespace is configured with Ollama as a Dev Container service (`.devcontainer/devcontainer.json`).
+
+```bash
+# Option 1: In Codespace (recommended for this project)
+# After Codespace initializes, Ollama service is ready at http://localhost:11434
+# Initialize models:
+bash .devcontainer/init-ollama.sh llama3.2:3b
+
+# Then ask questions:
+python qa_cli.py ask "この実験の推定結果を説明して" --backend ollama --model llama3.2:3b
+```
+
+```bash
+# Option 2: Run locally with docker-compose
+docker-compose up -d ollama
+bash .devcontainer/init-ollama.sh llama3.2:3b
+python qa_cli.py ask "この実験の推定結果を説明して" --backend ollama --model llama3.2:3b
+```
+
+```bash
+# Option 3: Install Ollama natively (Mac/Linux/Windows)
+# See https://ollama.ai for platform-specific installation
+ollama serve &
+bash .devcontainer/init-ollama.sh llama3.2:3b
+python qa_cli.py ask "この実験の推定結果を説明して" --backend ollama --model llama3.2:3b
+```
+
+Ollama backend notes:
+
+- Endpoint: `${OLLAMA_BASE_URL:-http://localhost:11434}/api/chat`
+- No external API key required
+- Model persistence: stored in Docker volume `ollama-models` or `~/.ollama`
+- If Ollama is not running, the system falls back to KB answers
+
+Dev Container setup:
+
+- `.devcontainer/devcontainer.json` defines Ollama as a companion service
+- Port 11434 is forwarded for local access
+- Run `bash .devcontainer/init-ollama.sh <model>` to pull and initialize models
+- `docker-compose.yml` supports standalone Ollama deployment
+
 Run a sample and ask immediately:
 
 ```bash
