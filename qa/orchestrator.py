@@ -87,9 +87,12 @@ class QAOrchestrator:
 
         changes = ctx.get("code_changes", {})
         changed_files = changes.get("changed_files") or []
-        if changed_files:
+        # qa/、.devcontainer/ などのインフラ系ファイルはコンテクストから除外する
+        _EXCLUDE_PREFIXES = ("qa/", ".devcontainer/", "tests/", "pytest.ini", "README.md")
+        study_changes = [p for p in changed_files if not p.startswith(_EXCLUDE_PREFIXES)]
+        if study_changes:
             lines.append("\n未コミット変更:")
-            for p in changed_files[:8]:
+            for p in study_changes[:8]:
                 lines.append(f"- {p}")
                 if p not in sources:
                     sources.append(p)

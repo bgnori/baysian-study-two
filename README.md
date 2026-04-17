@@ -22,6 +22,7 @@ python run_demo.py
 1. Basic tutorial: `docs/tutorial.md`
 2. Design details: `docs/continuous_prediction_design.md`
 3. Advanced topics: `docs/advanced_continuous_topics.md`
+4. Ollama operations: `docs/ollama_guide.md`
 
 ## Demo Scripts
 
@@ -69,6 +70,8 @@ API details for Plan B:
 
 Use an open LLM backend (Ollama):
 
+Detailed operational notes, resource constraints, and troubleshooting are documented in `docs/ollama_guide.md`.
+
 This Codespace is configured with Ollama as a Dev Container service (`.devcontainer/devcontainer.json`).
 
 ```bash
@@ -95,6 +98,30 @@ ollama serve &
 bash .devcontainer/init-ollama.sh llama3.2:3b
 python qa_cli.py ask "この実験の推定結果を説明して" --backend ollama --model llama3.2:3b
 ```
+
+### Qwen (軽量モデル) を使う場合
+
+Codespace のようなメモリの少ない環境では `qwen2.5:0.5b` が推奨です。397MB と小さく Runner クラッシュが起きにくいモデルです。
+
+```bash
+# モデルを取得
+ollama pull qwen2.5:0.5b
+
+# 1問だけ聞く
+python qa_cli.py ask "Beta 分布を使う理由は？" --backend ollama --model qwen2.5:0.5b
+
+# スクリプトを実行してから質問
+python qa_cli.py run-and-ask run_demo.py "推定結果を説明して" --backend ollama --model qwen2.5:0.5b
+
+# 対話モード
+python qa_cli.py repl --backend ollama --model qwen2.5:0.5b
+```
+
+> モデル比較:
+> | モデル | サイズ | Codespace 安定性 |
+> |---|---|---|
+> | `qwen2.5:0.5b` | 397 MB | ✅ 安定 (推奨) |
+> | `llama3.2:3b` | 1.9 GB | ⚠️ メモリ不足でクラッシュの可能性あり |
 
 Ollama backend notes:
 
