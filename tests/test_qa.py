@@ -1,0 +1,34 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+from qa.context_builder import build_context
+from qa.diff_logger import get_diff_context
+from qa.execution_logger import run_script_and_capture
+from qa.orchestrator import QAOrchestrator
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_execution_logger_creates_json_log() -> None:
+    payload = run_script_and_capture(ROOT, "run_demo.py")
+    assert payload["execution_id"].startswith("exec-")
+    assert payload["script"] == "run_demo.py"
+    assert "path" in payload
+
+
+def test_context_builder_has_docs_or_execution() -> None:
+    diff_ctx = get_diff_context(ROOT)
+    context = build_context(ROOT, "Beta 分布の理由", diff_ctx)
+    assert "docs" in context
+    assert "code_changes" in context
+
+
+def test_orchestrator_returns_sources() -> None:
+    qa = QAOrchestrator(ROOT)
+    resp = qa.ask("Beta 分布を使う理由は？")
+    assert isinstance(resp.answer, str)
+    assert len(resp.answer) > 0
+    assert isinstance(resp.sources, list)
+    assert len(resp.sources) > 0

@@ -31,6 +31,38 @@ python run_demo.py
 - `posterior_predictive_demo.py`: Observed vs posterior predictive
 - `inference_comparison_demo.py`: Moment estimator vs MCMC
 
+## Grounded Q&A
+
+The repository now includes a CLI that answers questions using:
+
+- project docs
+- latest sample execution logs
+- current code-change context from git diff
+
+Run and capture a sample execution:
+
+```bash
+python qa_cli.py run run_demo.py
+```
+
+Ask a question with grounded context:
+
+```bash
+python qa_cli.py ask "Beta分布を使う理由は?"
+```
+
+Run a sample and ask immediately:
+
+```bash
+python qa_cli.py run-and-ask run_demo.py "さっきの出力の要点は?"
+```
+
+Interactive mode:
+
+```bash
+python qa_cli.py repl
+```
+
 ## Tests
 
 ```bash
